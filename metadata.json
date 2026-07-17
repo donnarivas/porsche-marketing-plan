@@ -1,0 +1,6 @@
+{
+  "name": "30-60-90 Day Porsche Marketing Plan",
+  "description": "An interactive, metrics-driven marketing roadmap and lead generation calculator tailored for Porsche brand ambassadors and luxury sales specialists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

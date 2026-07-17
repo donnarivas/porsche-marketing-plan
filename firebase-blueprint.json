@@ -1,0 +1,82 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user authentication details and profiles.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique identifier of the authenticated user."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user."
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "PorscheAppState": {
+      "title": "Porsche App State",
+      "description": "Stores the entire state of the interactive Porsche roadmap application.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID of the owner."
+        },
+        "activeTab": {
+          "type": "string",
+          "description": "Currently active navigation tab."
+        },
+        "selectedPhase": {
+          "type": "string",
+          "description": "Currently selected phase ('30' | '60' | '90')."
+        },
+        "actionItemsJson": {
+          "type": "string",
+          "description": "Serialized JSON string of all checklist actions and status."
+        },
+        "selectedPersonaId": {
+          "type": "string",
+          "description": "Currently selected persona ID."
+        },
+        "selectedCarId": {
+          "type": "string",
+          "description": "Currently selected car ID."
+        },
+        "selectedRouteId": {
+          "type": "string",
+          "description": "Currently selected route ID."
+        },
+        "slidersJson": {
+          "type": "string",
+          "description": "Serialized JSON string of the pipeline calculator sliders."
+        },
+        "aiInputsJson": {
+          "type": "string",
+          "description": "Serialized JSON string of custom co-pilot parameters."
+        },
+        "generatedStrategyJson": {
+          "type": "string",
+          "description": "Serialized JSON string of the latest AI brainstorm response."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of the last update."
+        }
+      },
+      "required": ["userId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Access profile details for individual user profiles."
+    },
+    "/users/{userId}/state/porsche_app_state": {
+      "schema": "PorscheAppState",
+      "description": "Access the user's specific interactive layout and custom data state."
+    }
+  }
+}

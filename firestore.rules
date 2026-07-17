@@ -1,0 +1,78 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Core Primitives & Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Entity Validation Helpers ---
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email'])
+        && data.keys().size() == 2
+        && data.uid is string
+        && data.uid.size() <= 128
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() <= 256;
+    }
+
+    function isValidPorscheAppState(data, userId) {
+      return data.keys().hasAll(['userId', 'updatedAt'])
+        && data.userId is string
+        && data.userId == userId
+        && data.updatedAt is string
+        && data.updatedAt.size() <= 64
+        && (!('activeTab' in data) || (data.activeTab is string && data.activeTab.size() <= 32))
+        && (!('selectedPhase' in data) || (data.selectedPhase is string && data.selectedPhase.size() <= 8))
+        && (!('actionItemsJson' in data) || (data.actionItemsJson is string && data.actionItemsJson.size() <= 65536))
+        && (!('selectedPersonaId' in data) || (data.selectedPersonaId is string && data.selectedPersonaId.size() <= 64))
+        && (!('selectedCarId' in data) || (data.selectedCarId is string && data.selectedCarId.size() <= 64))
+        && (!('selectedRouteId' in data) || (data.selectedRouteId is string && data.selectedRouteId.size() <= 64))
+        && (!('slidersJson' in data) || (data.slidersJson is string && data.slidersJson.size() <= 16384))
+        && (!('aiInputsJson' in data) || (data.aiInputsJson is string && data.aiInputsJson.size() <= 16384))
+        && (!('generatedStrategyJson' in data) || (data.generatedStrategyJson is string && data.generatedStrategyJson.size() <= 131072));
+    }
+
+    // --- Matches for Blueprint Paths ---
+
+    // User Profile matching
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming());
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming());
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    // Porsche App State matching
+    match /users/{userId}/state/{stateId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(stateId) && stateId == 'porsche_app_state';
+      allow create: if isOwner(userId) && isValidId(userId) && isValidId(stateId) && stateId == 'porsche_app_state' && isValidPorscheAppState(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) && isValidId(stateId) && stateId == 'porsche_app_state' && isValidPorscheAppState(incoming(), userId);
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(stateId) && stateId == 'porsche_app_state';
+    }
+  }
+}
